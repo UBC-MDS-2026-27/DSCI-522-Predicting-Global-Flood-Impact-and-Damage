@@ -1,0 +1,2 @@
+Model,Validation F1,Test F1,Test Recall,Test Accuracy
+Decision Tree,0.6127,0.6117,0.7269,0.8416
