@@ -58,9 +58,8 @@ def import_validation_check(filepath='../data/raw/Aggregated_Flood_Data.xlsx', t
         raise
 
     schema_1_6 = pa.DataFrameSchema({ #2: all col names used in processing are checked here,
-                                      # and checking their data type's are right is #5. These
-                                      # checks are revisted for the cleaned data function below
-                                      # this one.
+                                      # These checks are revisted for the cleaned data function 
+                                      # after this one.
 
         "ID":pa.Column(int), #ID is not used in our processing but we need it to verify uniqueness
 
@@ -78,11 +77,11 @@ def import_validation_check(filepath='../data/raw/Aggregated_Flood_Data.xlsx', t
         
         "Fatalities": pa.Column(checks=missingnesscheck(), nullable=True)
 
-    }, unique=['ID'], report_duplicates="exclude_first",
+    }, unique=['ID'], report_duplicates="exclude_first", #6: Duplicate rows are checked for here
        checks=pa.Check(lambda df: ~df[
         ['Year','Lat','Lon','Country','Affected','Injured','Fatalities']
        ].isna().all(axis=1), #3: empty rows are checked for here
-       ignore_na=False, error="Empty rows found."))  #6: Duplicate rows are checked for here
+       ignore_na=False, error="Empty rows found."))
     
     try:
         validated_df = schema_1_6.validate(df, lazy=True)
@@ -123,7 +122,9 @@ def cleaned_validation_check_1(df):
     if not isinstance(df, pd.DataFrame):
         raise ValueError("Expected df to be a Pandas dataframe")
 
-    schema_1_6 = pa.DataFrameSchema({
+    schema_1_6 = pa.DataFrameSchema({ #5: Correct data types are checked for 
+                                      # in these lines, as they weren't in
+                                      # the first function.
 
         "Year":pa.Column(int, checks=[
             missingnesscheck(),
