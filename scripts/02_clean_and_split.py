@@ -10,8 +10,6 @@ import click
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-
-import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
@@ -90,22 +88,23 @@ def cleaned_validation_check_1(df):
             ),
         
         "Injured":pa.Column(float, checks=[
-            pa.Check.ge(0) #again, no missingness check as per script 01's notes
+            missingnesscheck(threshold=0.15), #again, missingness check laxed as per script 01's notes
+            pa.Check.ge(0) 
             ],
             nullable=True
             ),
 
         "Fatal": pa.Column(int, checks=[ # This check will always pass since this column
-            missingnesscheck(),            # will have been just defined as binary in cleaning - 
-            pa.Check.ge(0)                 # but it is good to verify everything is in 
-            ],                             # order anyway.
-            nullable=True
+            missingnesscheck(),          # will have been just defined as binary in cleaning - 
+            pa.Check.isin([0,1])         # but it is good to verify everything is in 
+            ],                           # order anyway.
+            nullable=False
             )
 
     },
        checks=pa.Check(lambda df: ~df[
-        ['Year','Lat','Lon','Country','Affected','Injured','Fatal']
-       ].isna().all(axis=1),
+        ['Year','Lat','Lon','Country','Affected','Injured','Fatal'] # Correct column names checked for
+       ].isna().all(axis=1),                                        # here again w/ new 'Fatal' column.
        ignore_na=False, error="Empty rows found."))
 
     try:

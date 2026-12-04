@@ -12,19 +12,19 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
-# This code adresses the first 6 points on the data validation checklist. Comments within
+# This code addresses the first 6 points on the data validation checklist. Comments within
 # will point towards what box on the list they address, in the form of #X: ...
 # These initial checks just do a basic verification of the data - script 02
 # will revisit these checks in more detail to ensure cleaning worked right.
 
 #4: For our full data set, our target columns has missing values in ~1.21% of inputs. In our feature
-    # columns, 'affected' has the most missingness of ~2.17% - given the size of our dataset, we still
-    # consider this to be a valuable feature, and given that 'acceptable missingness' is pretty arbitrary,
-    # we can use these two as guidelines to set a 3% acceptable missingness for the rest of the columns.
+# columns, 'affected' has the most missingness of ~2.17% - given the size of our dataset, we still
+# consider this to be a valuable feature, and given that 'acceptable missingness' is pretty arbitrary,
+# we can use these two as guidelines to set a 3% acceptable missingness for the rest of the columns.
     
-    # The 'injured' column is the exception - with ~9.5% missingness, it has substantially less data
-    # compared to the other columns, but our previous EDA showed it to be an invaluable variable
-    # to predict fatalities, so we don't check missingness for it vs. the others.
+# The 'injured' column is the exception - with ~9.5% missingness, it has substantially less data
+# compared to the other columns, but our previous EDA showed it to be an invaluable variable
+# to predict fatalities, so we check it with a relaxed missingness 15% instead of the 3% default.
 def missingnesscheck(threshold=0.03):
     """Checks missingness of a column vs. a given threshold.
     Args: threshold: missingness threshold, default 3%. 
@@ -35,24 +35,23 @@ def missingnesscheck(threshold=0.03):
         error=f"Missingness needs to be <={threshold}")
 
 
-def import_validation_check(filepath='../data/raw/Aggregated_Flood_Data.xlsx', target_sheet='Aggregated'):
+def import_validation_check(filepath: str, target_sheet='Aggregated'):
     """Verifies that downloaded data is read correctly.
 
         Function to verify the content and structure of the columns
-        we'll be using to create our model. To be run immediatly
+        we'll be using to create our model. To be run immediately
         after (or within the same) script that downloads the data.
 
         Tests that the data is an .xlsx file that can be read correctly,
         that important columns are not too empty, and that there are 
         no duplicate or empty rows.
 
-        More stringent requirements on the form and cleanlieness of 
+        More stringent requirements on the form and cleanliness of 
         data will be imposed after processing. 
 
     Args:
         filepath: path to the raw data to be checked. 
-            Default path is where the data is
-            downloaded by default.
+        target_sheet: excel sheet to be read. Default is 'Aggregated'
 
     Returns:
         pd.DataFrame: The validated DataFrame if all checks pass.
@@ -89,13 +88,12 @@ def import_validation_check(filepath='../data/raw/Aggregated_Flood_Data.xlsx', t
         
         "Affected":pa.Column(checks=missingnesscheck(), nullable=True),
 
-        "Injured":pa.Column(nullable=True), #no missingness check as per the 
-                                            #foreword on the missingness func.
+        "Injured":pa.Column(checks=missingnesscheck(threshold=0.15), nullable=True), #missingness check laxed, as per the foreword
         "Fatalities": pa.Column(checks=missingnesscheck(), nullable=True) 
 
     }, unique=['ID'], report_duplicates="exclude_first", #6: Duplicate rows are checked for here
        checks=pa.Check(lambda df: ~df[
-        ['Year','Lat','Lon','Country','Affected','Injured','Fatalities']
+        ['Year','Lat','Lon','Country','Affected','Injured','Fatalities'] # Correct column names checked for here again
        ].isna().all(axis=1), #3: empty rows are checked for here
        ignore_na=False, error="Empty rows found."))
     
