@@ -1,4 +1,4 @@
 Model,F1,Recall
 Decision Tree,0.608,0.7055
-Logistic Regression,0.5548,0.6961
+Logistic Regression,0.5553,0.6955
 Dummy,0.0,0.0
