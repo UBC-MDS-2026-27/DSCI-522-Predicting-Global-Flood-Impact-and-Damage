@@ -48,8 +48,9 @@ docker compose run --rm analysis-env \
     --url "https://www.sciencebase.gov/catalog/file/get/69e7e00db66b0164d0f7302d?f=__disk__c3%2F44%2Fd6%2Fc344d62cc5d115d408726fb52d9d459c6e1b5ed1" \
     --write-to data/raw/Aggregated_Flood_Data.xlsx
 ```
+Because `--rm` is used, the container stops and removes itself automatically when rendering finishes or the command fails (if you start it with `docker compose up -d`, stop and remove it with `docker compose down`).
 
-Then, run this command to clean the data and split it into training and test splits. Data is verified again in this step to ensure no issues arose during cleaning, and the split data is saved to `data/processed` .
+Next, run this command to clean the data and split it into training and test splits. Data is verified again in this step to ensure no issues arose during cleaning, and the split data is saved to `data/processed` .
 
 ``` bash
 docker compose run --rm analysis-env \
@@ -58,7 +59,7 @@ docker compose run --rm analysis-env \
     --out-dir "data/processed/"
 ```
 
-Next, conduct the exploratory data analysis by running this command. Its outputs are saved to `results/` .
+Then, conduct the exploratory data analysis by running this command. Its outputs are saved to `results/` .
 
 ``` bash
 docker compose run --rm analysis-env \
@@ -82,8 +83,6 @@ Lastly, render the report inside the container:
 ``` bash
 docker compose run --rm analysis-env uv run quarto render analysis/flood_fatality_prediction_report.qmd
 ```
-
-Because `--rm` is used, the container stops and removes itself automatically when rendering finishes or the command fails (if you start it with `docker compose up -d`, stop and remove it with `docker compose down`).
 
 Open `analysis/flood_fatality_prediction_report.html` to read the rendered report. Or run the following command from the project root directory:
 
