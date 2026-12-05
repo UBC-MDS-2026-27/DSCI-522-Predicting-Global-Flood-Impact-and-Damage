@@ -38,7 +38,7 @@ With Docker Desktop running, download the project image:
 docker compose pull
 ```
 
-Next, we will run the scripts to download the data, clean it, perform exploratory data analysis and modeling, and lastly render the report. Copy and paste each into your maxOS Terminal or Windows Git Bash terminal in sequence, waiting until the terminal prompt reappears before entering the next.
+Next, we will run the scripts to download the data, clean it, perform exploratory data analysis and modeling, and lastly render the report. Copy and paste each into your macOS Terminal or Windows Git Bash terminal in sequence, waiting until the terminal prompt reappears before entering the next.
 
 This first command runs the script that downloads the raw data to the `data/raw` directory and verifies its integrity. While the raw data is included within the repository, this command will download a fresh copy if needed. Note that the `\` must be the final character on each line.
 
