@@ -26,7 +26,7 @@ Create an SSH key if you do not already have one (press Enter at each prompt; wi
 ssh-keygen -t ed25519
 ```
 
-If Docker Desktop is not already running, start it with:
+Open Docker Desktop, or start it with:
 
 ``` bash
 docker desktop start
@@ -38,7 +38,7 @@ With Docker Desktop running, download the project image:
 docker compose pull
 ```
 
-Next, we will run the scripts to download the data, clean it, perform exploratory data analysis and modeling, and lastly render the report. Copy and paste each into your Git Bash terminal in sequence, waiting until the terminal prompt reappears before entering the next.
+Next, we will run the scripts to download the data, clean it, perform exploratory data analysis and modeling, and lastly render the report. Copy and paste each into your maxOS Terminal or Windows Git Bash terminal in sequence, waiting until the terminal prompt reappears before entering the next.
 
 This first command runs the script that downloads the raw data to the `data/raw` directory and verifies its integrity. While the raw data is included within the repository, this command will download a fresh copy if needed. Note that the `\` must be the final character on each line.
 
@@ -115,7 +115,7 @@ The software code contained within this repository is licensed under the MIT lic
 
 ## AI use statement:
 
-Fang Fang: I used Chatgpt to teach me how I can insert a link to other file in the repository. Example prompts: "how I can insert a link to other file in the repository?"
+Fang Fang: I used ChatGPT to teach me how I can insert a link to other file in the repository. Example prompts: "how I can insert a link to other file in the repository?"
 
 Everett Rendon: The LLM I utilized to assist with my portion of the report was ChatGPT. I utilized it to generate some of the trivial plotting code in the Discussion section of the report and for some instructions on managing uv, such as a bugfix with pyproject.toml in which a folder was being generated under the assumption our project was to contain exportable functions, which it did not. It also acted as a spellcheck and proofreader after I had completed the methods, analysis, and discussion sections where it caught some small typos and old information that needed updating as our report structure changed.
 
