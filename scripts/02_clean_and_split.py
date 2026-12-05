@@ -10,6 +10,112 @@ import click
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+import pandera.pandas as pa
+from pandera.errors import SchemaErrors
+
+#4: Same as in script 01.
+def missingnesscheck(threshold=0.03):
+    """Checks missingness of a column vs. a given threshold.
+    Args: threshold: missingness threshold, default 3%. 
+    Returns: Error if missingness threshold is exceeded.
+    """
+    return pa.Check(lambda s: s.isna().mean()<=threshold,
+        ignore_na=False, 
+        error=f"Missingness needs to be <={threshold}")
+
+def cleaned_validation_check_1(df):
+    """Verifies that cleaned data is correctly formatted and usable.
+
+        Function to verify the content and structure of the columns
+        we'll be using to create our model, post-cleaning. To be run 
+        AFTER (or within the same) script that cleans the data.
+
+        Identical checks as import_validation_check, but verifies that
+        dates, longitudes, latitudes, affected and fatalities are
+        not invalid numbers.
+
+    Args:
+        df: post cleaning dataframe whose content needs to be
+        validated.
+
+    Returns:
+        pd.DataFrame: The validated DataFrame if all checks pass.
+
+    Raises:
+        ValueError: if df is not a Pandas dataframe.
+        SchemaErrors: if the data fails Pandera validation.
+
+    """
+
+    if not isinstance(df, pd.DataFrame):
+        raise ValueError("Expected df to be a Pandas dataframe")
+
+    schema_1_6 = pa.DataFrameSchema({ #5: Correct data types are checked for 
+                                      # in these lines, as they weren't in
+                                      # the first script.
+
+        "Year":pa.Column(int, checks=[
+            missingnesscheck(),
+            pa.Check.between(1000, 2027),
+            ],
+            nullable=True
+            ),
+
+        "Lat":pa.Column(float, checks=[
+            missingnesscheck(),
+            pa.Check.between(-90, 90),
+            ],
+            nullable=True
+            ),
+
+        "Lon":pa.Column(float, checks=[
+            missingnesscheck(),
+            pa.Check.between(-180, 180), 
+            ],
+            nullable=True
+            ),
+
+        "Country":pa.Column(str, checks=[
+            missingnesscheck()
+            ],
+            nullable=True),
+        
+        "Affected":pa.Column(float, checks=[
+            missingnesscheck(),
+            pa.Check.ge(0)
+            ],
+            nullable=True
+            ),
+        
+        "Injured":pa.Column(float, checks=[
+            missingnesscheck(threshold=0.15), #again, missingness check laxed as per script 01's notes
+            pa.Check.ge(0) 
+            ],
+            nullable=True
+            ),
+
+        "Fatal": pa.Column(int, checks=[ # This check will always pass since this column
+            missingnesscheck(),          # will have been just defined as binary in cleaning - 
+            pa.Check.isin([0,1])         # but it is good to verify everything is in 
+            ],                           # order anyway.
+            nullable=False
+            )
+
+    },
+       checks=pa.Check(lambda df: ~df[
+        ['Year','Lat','Lon','Country','Affected','Injured','Fatal'] # Correct column names checked for
+       ].isna().all(axis=1),                                        # here again w/ new 'Fatal' column.
+       ignore_na=False, error="Empty rows found."))
+
+    try:
+        validated_df = schema_1_6.validate(df, lazy=True)
+        return validated_df
+    except SchemaErrors as err:
+        print("Cleaned dataset failed validation:")
+        print(err.failure_cases)
+        raise
+
+
 NUMERIC_FEATURES = ["Year", "Lat", "Lon", "Affected", "Injured"]
 CATEGORICAL_FEATURES = ["Country"]
 
@@ -47,6 +153,9 @@ def main(raw_data: str, out_dir: str, test_size: float, seed: int) -> None:
     df["Fatal"] = (df["Fatalities"] >= 1).astype(int)
     feature_cols = NUMERIC_FEATURES + CATEGORICAL_FEATURES
     cleaned_df = df[feature_cols + ["Fatal"]]
+
+    cleaned_df = cleaned_validation_check_1(cleaned_df)
+
     train_df, test_df = train_test_split(
         cleaned_df,
         test_size=test_size,
