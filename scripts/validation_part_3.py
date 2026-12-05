@@ -9,6 +9,7 @@ These checks must be performed on the training dataset only.
 import numpy as np
 import pandas as pd
 import pandera.pandas as pa
+import warnings
 from pandera.errors import SchemaErrors
 
 
@@ -30,20 +31,47 @@ def training_validation_check(df):
         raise ValueError("Expected df to be a Pandas dataframe")
 
     # 10: No anomalous feature&target correlations
-    # threshold 0.95 chosen based on EDA on training data.
-    # the maximum feature&target correlation is about 0.23
+    # Threshold 0.95 chosen based on EDA on training data.
+    # The maximum feature&target correlation is about 0.24.
     def check_target_correlation(df):
-        correlations = df.corr(numeric_only=True)["Fatal"].drop("Fatal")
-        return correlations.abs().le(0.95).all()
+        encoded_df = pd.get_dummies(
+            df, columns=["Country"], dtype=int
+        )
+        correlations = encoded_df.corr()["Fatal"].drop("Fatal")
+
+        if correlations.isna().any():
+            warnings.warn("Undefined feature&target correlations.")
+
+        valid_correlations = correlations.dropna()
+        return (
+            not valid_correlations.empty
+            and valid_correlations.abs().le(0.95).all()
+        )
 
     # 11: No anomalous feature&feature correlations
-    # threshold 0.95 chosen based on EDA on training data.
-    # the maximum feature&feature correlation is about 0.72
+    # Threshold 0.95 chosen based on EDA on training data.
+    # The maximum feature&feature correlation is about 0.72.
+    # Undefined correlations may occur when missing values in.
     def check_feature_correlation(df):
-        correlations = df.drop(columns=["Fatal"]).corr(numeric_only=True)
-        correlations = correlations.to_numpy().copy()
-        np.fill_diagonal(correlations, 0)
-        return (np.abs(correlations) <= 0.95).all()
+        encoded_df = pd.get_dummies(
+            df, columns=["Country"], dtype=int
+        )
+
+        correlations = encoded_df.drop(columns=["Fatal"]).corr().to_numpy()
+
+        upper_triangle = correlations[
+            np.triu_indices_from(correlations, k=1)
+        ]
+
+        if np.isnan(upper_triangle).any():
+            warnings.warn("Undefined feature&feature correlations")
+
+        valid_correlations = upper_triangle[~np.isnan(upper_triangle)]
+
+        return (
+            valid_correlations.size > 0
+            and (np.abs(valid_correlations) <= 0.95).all()
+        )
 
     schema_10_11 = pa.DataFrameSchema(
         checks = [
