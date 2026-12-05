@@ -10,6 +10,41 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
+# Known spelling, punctuation, and encoding errors identified during EDA.
+# ChatGPT assisted in identifying country name inconsistencies.
+
+INVALID_COUNTRY_NAMES = {
+    "El Saldavor",
+    "El Savador",
+    "Sychelles",
+    "Moroco",
+    "Columbia",
+    "Phillipines",
+    "Philipines",
+    "Phillippines",
+    "Guatamala",
+    "Zimbawe",
+    "Moldava",
+    "Bangaldesh",
+    "Bangledesh",
+    "Boliva",
+    "Bosnia and Herzogovina",
+    "Bosnia-Herzegovenia",
+    "Burkino Faso",
+    "Kazahkstan",
+    "Madascar",
+    "Malayasia",
+    "Myanamar",
+    "Papua New Gunea",
+    "Unitd Kingdom",
+    "United Arab Emerates",
+    "Venezulea",
+    "Cote D'Iavoir",
+    "CÃ´te dâ€™Ivoire",
+    "USA.",
+    "Uruguay,",
+}
+
 
 def cleaned_validation_check_2(df):
     """Validate anomalous values and target range in the cleaned dataset.
@@ -55,14 +90,24 @@ def cleaned_validation_check_2(df):
             float,
             checks=[
                 pa.Check.ge(0),
-                pa.Check(lambda s: np.isfinite(s))],
+                pa.Check(lambda s: np.isfinite(s)),
+                pa.Check(
+                    lambda s:s<= 5200000,
+                    raise_warning = True,
+                    error = "Unusual high affected population"
+                )],
                 nullable=True),
 
         "Injured": pa.Column(
             float,
             checks=[
                 pa.Check.ge(0),
-                pa.Check(lambda s: np.isfinite(s))],
+                pa.Check(lambda s: np.isfinite(s)),
+                pa.Check(
+                    lambda s:s <= 1200,
+                    raise_warning = True,
+                    error = "Unusual high injured population"
+                )],
                 nullable=True),
         
         # 8: Correct category levels
@@ -72,8 +117,10 @@ def cleaned_validation_check_2(df):
             checks=[
                 pa.Check(lambda s: s.str.strip() != ""),
                 pa.Check(lambda s: s == s.str.strip()),
-                pa.Check(lambda s: s.nunique() > 1)],
-            nullable=True),
+                pa.Check(lambda s: s.nunique() > 1),
+                pa.Check(lambda s: ~s.isin(INVALID_COUNTRY_NAMES),
+                    error="Known invalid country names detected.")],
+                nullable=True),
 
         "Fatal": pa.Column(
             int,
@@ -89,7 +136,7 @@ def cleaned_validation_check_2(df):
                 pa.Check(lambda s: 0.10 <= s.mean() <= 0.25,
                     error="Unexpected proportion of fatal events.")],
 
-            nullable=False)
+                nullable=False)
 
     })
 
