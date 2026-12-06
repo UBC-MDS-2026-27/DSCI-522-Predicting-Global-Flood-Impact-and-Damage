@@ -10,21 +10,14 @@ format:
 ---
 
 ```{python}
-from urllib.request import urlretrieve
 import pandas as pd
-import os 
-from sklearn.model_selection import train_test_split
-from sklearn.compose import make_column_transformer
-from sklearn.impute import SimpleImputer
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
 ```
 
 # Summary
 
 In this analysis, we considered how a flood event's geographic, temporal, and severity characteristics can be used to predict
 whether the flood results in at least one fatality. We built a classification model using a tuned decision tree classifier on historical 
-flood records which generalized best to unseen data, achieving an F1 score of 0.6114 and approximately 73% recall on fatal flood events. This
+flood records which generalized best to unseen data, achieving an F1 score of 0.6117 and approximately 73% recall on fatal flood events. This
 result significantly outperformed our baseline dummy model F1 score of 0. Results from our analysis matter during real emergencies, as information such as 
 flood location, timing, and injuries are known prior to final death tolls being confirmed. As a result, a predictive model could assist first responders and 
 emergency personnel in allocating their limited time and resources most effectively to save as many lives as possible. Several limitations came up during 
@@ -45,32 +38,7 @@ between 1900 and 2025. We considered a total of 6 predictors (Year, Latitude, Lo
 
 ## Data
 
-This project utilizes an aggregated dataset of global floods published by the U.S. Geological Survey (USGS) and written by *Magers et al.*^1^ The publication as well as the data can be found [here](https://www.sciencebase.gov/catalog/item/69e7e00db66b0164d0f7302d). The code below downloads the full data set, `Aggregated_Flood_Data.xlsx` , into the raw data folder. Because of the relatively small file size, the data will also already be present within the repository, but the function `data_download_xlsx` allows for it to be downloaded to any targeted repository if needed. Sheets within the excel file give the sources as originally compiled, while the sheet `Aggregated` gives the full data set as compiled and cleaned by the authors of the paper.
-
-```{python}
-# Function to download raw data folder and save it locally.
-def data_download_xlsx(url, save_dir, name):
-    """Download an original .xlsx file and save it locally.
-
-    Args:
-        url: URL where the raw .xlsx file is stored.
-        save_dir: Relative path where the downloaded data will be stored.
-        name: Name for the downloaded file, no extension.
-    """
-    save_target = f"{save_dir}/{name}.xlsx"
-    os.makedirs(save_dir, exist_ok=True)
-    if not os.path.exists(save_target):
-        urlretrieve(url, save_target)
-```
-
-```{python}
-# Saving raw .xlsx file locally
-data_url="https://www.sciencebase.gov/catalog/file/get/69e7e00db66b0164d0f7302d?f=__disk__c3%2F44%2Fd6%2Fc344d62cc5d115d408726fb52d9d459c6e1b5ed1"
-data_dir = "../data/raw"
-name="Aggregated_Flood_Data"
-
-data_download_xlsx(data_url, data_dir, name)
-```
+This project utilizes an aggregated dataset of global floods published by the U.S. Geological Survey (USGS) and written by *Magers et al.*^1^ The publication as well as the data can be found [here](https://www.sciencebase.gov/catalog/item/69e7e00db66b0164d0f7302d). Our download script (scripts/01_download_data.py) downloads the full data set, `Aggregated_Flood_Data.xlsx` , into the raw data folder. Because of the relatively small file size, the data will also already be present within the repository, but the script allows for it to be downloaded to any targeted repository if needed. Sheets within the excel file give the sources as originally compiled, while the sheet `Aggregated` gives the full data set as compiled and cleaned by the authors of the paper.
 
 Despite the improvements the authors made in cleaning the data from the disparate collections seen in the other sheets, more cleaning was necessary prior to our modeling. Steps included the dropping of rows containing a fatality entry of N/A (given that fatalities are our target, we can do no modeling using such rows), and the dropping of columns with either not enough entries to be usable for our examination or content irrelevant to our examination (such as unique identifiers).
 
@@ -80,178 +48,39 @@ Of the columns, the following were kept and categorized as follows:
 
 - Categorical Features: Country
 
-See the code below for the methodology as well as the corresponding column names within the data. Visualizations within the analysis section below will have expansion on many of these choices, but the visualizations were not made until after the data had been properly split to ensure no leakage (beyond our cursory examination of the data, which revealed these columns as the ones with the most complete data). As such, they will appear later once this split has been made.
-
-```{python}
-# Reading in the raw data into a dataframe
-df = pd.read_excel("../data/raw/Aggregated_Flood_Data.xlsx", sheet_name="Aggregated")
-
-na_count = df["Fatalities"].isna().sum() #count of missing target rows, used later in discussion
-na_prop = 100*df["Fatalities"].isna().sum()/len(df)
-
-df = df[df["Year"].between(1900, 2026)].dropna(subset=["Fatalities"])
-
-numeric_features = ["Year", "Lat", "Lon", "Affected", "Injured"]
-categorical_features = ["Country"]
-
-X = df[numeric_features + categorical_features]
-```
+Cleaning and splitting are performed in ``scripts/02_clean_and_split.py``.  Visualizations within the analysis section below will have expansion on many of these choices, but the visualizations were not made until after the data had been properly split to ensure no leakage (beyond our cursory examination of the data, which revealed these columns as the ones with the most complete data). As such, they will appear later once this split has been made.
 
 Exploratory data analysis revealed that \~82.8% of the floods on record were recorded as having no fatalities. As such, a classifier seemed prudent as our choice of model. We create the target column as a binary: 1 if the flood resulted in fatalities, 0 otherwise. We then save the dataset to the processed data directory.
-
-```{python}
-y = (df["Fatalities"] >= 1).astype(int)
-X.shape, y.value_counts(normalize=True)
-
-# Save cleaned dataset to data/processed
-os.makedirs("../data/processed", exist_ok=True)
-cleaned_df = X.assign(Fatal = y)
-cleaned_df.to_csv("../data/processed/flood_data_cleaned.csv", index=False)
-
-pd.concat([X,y], axis=1).head() #show a header of what the data looks like
-```
 
 ## Analysis
 
 To avoid leakage, we now split our data, with 20% reserved for testing. For reproducibility, we will set a constant random state of `522` every time randomity is a factor.
 
-```{python}
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, stratify=y, random_state=522
-)
-
-print(X_train.shape, X_test.shape)
-print(y_train.mean().round(4), y_test.mean().round(4))
-```
-
 Table 1 summarizes the numeric predictors and their missingness rates in the training set, highlighting the strong right skew in people affected and people injured.
 
 ```{python}
 #| tbl-cap: "Table 1: Summary statistics and missingness for numeric predictors in the training set."
-numeric_summary = pd.DataFrame({
-    "Missing (%)": (X_train[numeric_features].isna().mean() * 100).round(2),
-    "Min": X_train[numeric_features].min().round(2),
-    "Median": X_train[numeric_features].median().round(2),
-    "Mean": X_train[numeric_features].mean().round(2),
-    "95th Percentile": X_train[numeric_features].quantile(0.95).round(2),
-    "Max": X_train[numeric_features].max().round(2),
-})
-numeric_summary
+pd.read_csv("../results/eda_numeric_summary.csv")
 ```
 
 Some guiding visualizations from EDA: as mentioned before, these were not generated until after this split was properly made to avoid leakage.
 
 We can visualize the number of fatal floods over time in Figure 1 - note the time the data spends between \~10% and 30%, consistent with the roughly 17.2% of floods in the full data set that were recorded as resulting in fatalities. Note as well as the large spike in the modern day, possibly attributable to ease of reporting as a result of the internet or the relative accuracy modern flood assessments could enjoy through modern census methods. Year is a factor we expect then to influence our models.
 
-```{python}
-#| fig-cap: "Figure 1: Annual flood fatality rate over time (1900–2025) in the training set."
-import matplotlib.pyplot as plt 
-import seaborn as sns 
-import numpy as np
-
-sns.set_theme(style="whitegrid", context="notebook", font_scale=1.7)
-PALETTE = {"Non-Fatal": "#4C72B0", "Fatal": "#DD8452"}
-
-train_df = X_train.assign(Fatal=y_train)
-train_df["Outcome"] = train_df["Fatal"].map({0: "Non-Fatal", 1: "Fatal"})
-
-yearly = (
-    train_df.groupby("Year")["Fatal"]
-    .mean()
-    .mul(100)
-    .reset_index(name="Fatality Rate (%)")
-)
-
-fig, ax = plt.subplots(figsize=(12, 6))
-ax.plot(
-    yearly["Year"],
-    yearly["Fatality Rate (%)"],
-    color=PALETTE["Fatal"],
-    linewidth=2,
-)
-
-ax.set_xlabel("Year")
-ax.set_ylabel("Fatality Rate (%)")
-ax.set_ylim(0, 105)
-ax.set_title("Annual Flood Fatality Rate Over Time (1900–2025, Training Set)")
-plt.tight_layout()
-plt.show()
-```
+![Figure 1: Annual flood fatality rate over time (1900–2025) in the training
+set.](../results/eda_fatality_rate_over_time.png)
 
 Geography is a factor we expect to play an important role as well - some countries could be more likely to flood for a number of reasons, be they natural (like climate leading to more heavy rainfall) or human-caused (lack of infrastructure/infrastructure failure stemming from wealth inequality, poor record keeping). Regardless of the reasons, as shown in Figure 2, some countries have more flood events on record versus others. Due to the size of many of these countries (e.g. Colombia, which spans over 20 degrees of latitude), it is possible that latitude and longitude could play part in a model even within a single country - hence their remaining as features as well even when they may seem redundant alongside the country data.
 
-```{python}
-#| fig-cap: "Figure 2: Top 10 countries by recorded flood event count and fatality outcome in the training set."
-top_10_names = train_df["Country"].value_counts().head(10).index
-
-country_counts = (
-    train_df[train_df["Country"].isin(top_10_names)]
-    .groupby(["Country", "Outcome"])
-    .size()
-    .unstack(fill_value=0)
-    .loc[top_10_names[::-1]]  
-)
-
-fig, ax = plt.subplots(figsize=(15, 10))
-country_counts[["Non-Fatal", "Fatal"]].plot(
-    kind="barh",
-    stacked=True,
-    color=[PALETTE["Non-Fatal"], PALETTE["Fatal"]],
-    ax=ax,
-)
-
-ax.set_xlabel("Number of Recorded Flood Events")
-ax.set_ylabel("Country")
-ax.set_title("Top 10 Countries by Flood Event Count and Outcome (Training Set)")
-ax.legend(title="Flood Outcome")
-plt.tight_layout()
-plt.show()
-```
+![Figure 2: Top 10 countries by recorded flood event count and fatality
+outcome in the training set.](../results/eda_top10_countries.png)
 
 Lastly, people affected and people injured were predicted from the outset to play an important role. Note Figure 3 below was modified to be in log scale on the y-axis - this was necessary to account for the huge variation in affected and injured counts that were present across the data. We can see even on the log scale, however, almost all floods that injured somebody resulted in fatalities - but many floods that just *affected* people didn't result in fatalities.
 
-```{python}
-#| fig-cap: "Figure 3: Distribution of people affected and people injured (log10 scale) by flood fatality outcome in the training set."
-fig, axes = plt.subplots(1, 2, figsize=(15, 8))
-
-for ax, col, ylabel in [
-    (axes[0], "Affected", "People Affected (log10(count + 1))"),
-    (axes[1], "Injured", "People Injured (log10(count + 1))"),
-]:
-    plot_data = train_df[[col, "Outcome"]].dropna().copy()
-    plot_data["log_val"] = np.log10(plot_data[col] + 1)
-    sns.boxplot(
-        data=plot_data,
-        x="Outcome",
-        y="log_val",
-        hue="Outcome",
-        palette=PALETTE,
-        legend=False,
-        fliersize=2,
-        ax=ax,
-    )
-    ax.set_xlabel("Flood Outcome")
-    ax.set_ylabel(ylabel)
-    ax.set_title(f"{col} by Flood Outcome")
-
-fig.suptitle("Reported Human Impact by Flood Fatality Outcome (Training Set)", y=1.02)
-plt.tight_layout()
-plt.show()
-```
+![Figure 3: Distribution of people affected and people injured (log10
+scale) by flood fatality outcome in the training set.](../results/eda_impact_by_outcome.png)
 
 Our preprocessor is constructed as per the numeric and categorical features mentioned before. A column transformer is assembled, with a pipeline utilizing median imputation and scaling for numeric features as well as a pipeline using one-hot encoding for the country columns, imputing by most frequent.
-
-```{python}
-preprocessor = make_column_transformer(
-    (make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), numeric_features),
-    (make_pipeline(SimpleImputer(strategy="most_frequent"), OneHotEncoder(handle_unknown="ignore")), categorical_features),
-)
-
-X_train_proc = preprocessor.fit_transform(X_train)
-X_test_proc = preprocessor.transform(X_test)
-
-X_train_proc.shape, X_test_proc.shape
-```
 
 Given that we seek a classifier, a logistic regression and a decision tree were the two models we evaluated. Additionally, we created a dummy baseline to compare to.
 
@@ -261,31 +90,7 @@ Class weights are assigned as balanced to ensure that fatal floods receive prope
 
 ```{python}
 #| tbl-cap: "Table 2: Five-fold cross-validation F1 and recall scores for the baseline and candidate models on the training set."
-from sklearn.model_selection import StratifiedKFold, cross_validate, RandomizedSearchCV
-from sklearn.dummy import DummyClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.metrics import f1_score, recall_score, confusion_matrix
-
-cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=522)
-scoring = ["f1", "recall"]
-
-dummy_pipe = make_pipeline(preprocessor, DummyClassifier(strategy="most_frequent"))
-dummy_scores = cross_validate(dummy_pipe, X_train, y_train, cv=cv, scoring=scoring)
-
-results = {"Dummy": {m: dummy_scores[f"test_{m}"].mean() for m in scoring}}
-
-models = {
-    "Logistic Regression": make_pipeline(preprocessor, LogisticRegression(max_iter=1000, class_weight="balanced", random_state=522)),
-    "Decision Tree": make_pipeline(preprocessor, DecisionTreeClassifier(max_depth=15, class_weight="balanced", random_state=522)),
-}
-
-for name, pipe in models.items():
-    scores = cross_validate(pipe, X_train, y_train, cv=cv, scoring=scoring)
-    results[name] = {m: scores[f"test_{m}"].mean() for m in scoring}
-
-cv_results = pd.DataFrame(results).T.sort_values("f1", ascending=False).round(4)
-cv_results
+pd.read_csv("../results/cv_results.csv")
 ```
 
 As shown in Table 2, the decision tree classifier performed better in both recall and F1 compared to the logistic regression. As such, we will proceed with that model and work to optimize hyperparameters for it.
@@ -295,85 +100,32 @@ Because of the limited computing power available to us and the potential scale o
 Following the golden rule, no test data is touched during this process.
 
 ```{python}
-dt_pipe = make_pipeline(
-    preprocessor,
-    DecisionTreeClassifier(class_weight="balanced", random_state=522),
-)
-
-param_dist = {
-    "decisiontreeclassifier__max_depth": [5, 10, 15, 20, 30, None],
-    "decisiontreeclassifier__min_samples_leaf": [1, 5, 10, 20],
-}
-
-search = RandomizedSearchCV(dt_pipe, param_dist, n_iter=10, cv=5, scoring="f1", random_state=522)
-search.fit(X_train, y_train)
-
-best_model = search.best_estimator_
-search.best_params_, round(search.best_score_, 4)
+#| tbl-cap: "Table 3: Best hyperparameters and validation F1 score from randomized search."
+pd.read_csv("../results/best_params.csv")
 ```
 
-From configurations trialed in our search, we find the optimal result to be with minimum samples per leaf at 5, and max depth at 20, giving a validation F1 score of 0.6121. We are now prepared to test our model on the test data set and proceed with analysis.
+From configurations trialed in our search, we find the optimal result to be with minimum samples per leaf at 5, and max depth at 20, giving a validation F1 score of 0.6127. We are now prepared to test our model on the test data set and proceed with analysis.
 
 # Results
 
 We now utilize the set-aside test data and do a final evaluation of the model.
 
-```{python}
-from sklearn.metrics import ConfusionMatrixDisplay
-
-y_pred = best_model.predict(X_test)
-
-test_metrics = pd.Series({
-    "f1": f1_score(y_test, y_pred),
-}).round(4)
-
-cm = pd.DataFrame(
-    confusion_matrix(y_test, y_pred),
-    index=["Actual Non-Fatal", "Actual Fatal"],
-    columns=["Pred Non-Fatal", "Pred Fatal"],
-)
-
-disp = ConfusionMatrixDisplay(
-    confusion_matrix=cm.to_numpy(),
-    display_labels=["Non-Fatal", "Fatal"]
-).plot(cmap="Blues", values_format=",d")
-
-disp.figure_.text(
-    0.5, 0.02,
-    "Figure 4: Confusion matrix for the decision tree classifier on test data.",
-    ha="center",
-    fontsize=10
-)
-
-```
+![Figure 4: Confusion matrix for the decision tree classifier on test data.](../results/confusion_matrix.png)
 
 ```{python}
-#| tbl-cap: "Table 3: Test F1 and accuracy scores for the decision tree classifier."
-test_accuracy = best_model.score(X_test, y_test)
-
-score_comparison = pd.DataFrame({
-    "Validation F1": [search.best_score_],
-    "Test F1": [test_metrics["f1"]],
-    "Test Accuracy": [test_accuracy],
-}, index=["Decision Tree"]).round(4)
-
-score_comparison
+#| tbl-cap: "Table 4: Validation F1, test F1, test recall, and test accuracy scores for the decision tree classifier."
+pd.read_csv("../results/test_scores.csv")
 ```
 
 Though accuracy was not a metric by which we scored in our random search, it can be recovered via the values in the confusion matrix.
 
 # Discussion
 
-While it wasn't a primary metric we scored by while developing the model, we can see that our model ended with an accuracy of 84.13%, an improvement over the baseline 82.8%. This gain was achieved alongside our test F1 score of 0.6114 (compared again to the baseline's 0). Even more notably, the gap between our validation F1 and test F1 is only a decrease of 0.0007 between the two, indicating that the behaviors the model learned were generalizable to our test data without overfitting. Overall our model provided a strong improvement over the baseline, and this is what we'd expected to find. Our EDA gave us several promising features to utilize as predictors and the model was able to capitalize off of them to produce a decision tree that generalized well to the test data. There are, however, limitations on our results.
+While it wasn't a primary metric we scored by while developing the model, we can see that our model ended with an accuracy of 84.16%, an improvement over the baseline 82.8%. This gain was achieved alongside our test F1 score of 0.6117 (compared again to the baseline's 0). Even more notably, the gap between our validation F1 and test F1 is only a decrease of 0.0010 between the two, indicating that the behaviors the model learned were generalizable to our test data without overfitting. Overall our model provided a strong improvement over the baseline, and this is what we'd expected to find. Our EDA gave us several promising features to utilize as predictors and the model was able to capitalize off of them to produce a decision tree that generalized well to the test data. There are, however, limitations on our results.
 
 For starters, as seen in the confusion matrix, the model predicts non-fatal 1,216 times when the result was actually fatal. This is an unfortunate result of the aforementioned trade-off for F1 over recall once we had settled on the decision tree. We wouldn't want a model that inflates false positives for the purpose of maxing out recall as it could waste disaster response efforts where they aren't needed, but our model is going to miss fatal predictions as a result, which could also jeopardize lives as the trade off. This limits the model's functionality as a sole disaster-response predictor.
 
-Additionally, the data itself has limitations as a result of it being a conglomeration of many sources with many entries. As seen below, 1,657 of our initial rows had NA as the entry for our target of fatalities and needed to be removed, which represents \~1.21% of the original data. Other potentially useful indicators (like homes destroyed or damage in \$USD) were only recorded in some sources and thus not prevalent enough in the data to be usable for our purposes. Lastly, the authors of the paper identified that poor records across sources meant that 8,788 floods in the database were potential duplicates (located within `Potential_Duplicate_Events.csv` in the original report) and could result in the model double-counting certain events by virtue of their being two entries for the same flood.
-
-```{python}
-print(f'Number of entries with NA as fatalities: {na_count}')
-print(f'Percent of entries with NA as fatalities: {na_prop:.2f}')
-```
+Additionally, the data itself has limitations as a result of it being a conglomeration of many sources with many entries. Specifically, 1,657 of our initial rows had NA as the entry for our target of fatalities and needed to be removed, which represents \~1.21% of the original data. Other potentially useful indicators (like homes destroyed or damage in \$USD) were only recorded in some sources and thus not prevalent enough in the data to be usable for our purposes. Lastly, the authors of the paper identified that poor records across sources meant that 8,788 floods in the database were potential duplicates (located within `Potential_Duplicate_Events.csv` in the original report) and could result in the model double-counting certain events by virtue of their being two entries for the same flood.
 
 Despite these limitations, our model could still be useful in disaster response planning and resource allocation. Though it could be argued our threshold of 'any' fatalities might overstate the danger of a given flood in the face of other disasters that need tending to (like annual wildfires or earthquakes), and especially so in the face of some of the maximum fatalities counts present in the data, in the modern world the loss of life from events like this is so preventable that it doesn't take much for a flood to be classified as a 'disaster.' Public Safety Canada, for example, classifies a disaster as any event that, among other qualifying criteria, kills 10 or more or affects/injures/evacuates 100 or more people.^2^ The Global Disaster Alert and Coordination System classifies a flood as Green Alert for any and all death or displacement, and Orange Alert (which calls for potential international aid) as \>100 dead or \>80,000 displaced.^3^ Therefore, the predicted presence of any fatalities and injuries/displacements should be indicative of a flood that has the potential to turn into a humanitarian disaster - and our model is suited for predicting these fatalities.
 
@@ -382,7 +134,7 @@ Our modeling is not unique in the field of data science, either - in April of 20
 In future iterations of this analysis, follow up questions can be asked such as considering whether adding hazard features (like rainfall intensity and river discharge) can reduce false negatives on floods that are fatal. Future analyses could also evaluate the model's performance 
 separately across individual sources after removing any duplicates. 
 
-In conclusion, our decision tree model provided a substantial improvement over our baseline and the logistic regression it beat out, achieving a test f1 score of 0.6114 and a test accuracy of 84.13%. Despite the limitations present within the data and within our model, disaster response planning through predictive modeling is a growing field, and we can expect more research on this topic to be forthcoming in the age of AI. We hope that our model, and others like it, can work to streamline disaster response coordination and work to save lives.
+In conclusion, our decision tree model provided a substantial improvement over our baseline and the logistic regression it beat out, achieving a test f1 score of 0.6117 and a test accuracy of 84.16%. Despite the limitations present within the data and within our model, disaster response planning through predictive modeling is a growing field, and we can expect more research on this topic to be forthcoming in the age of AI. We hope that our model, and others like it, can work to streamline disaster response coordination and work to save lives.
 
 # References
 
