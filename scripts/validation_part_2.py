@@ -63,82 +63,74 @@ def cleaned_validation_check_2(df):
     if not isinstance(df, pd.DataFrame):
         raise ValueError("Expected df to be a Pandas dataframe")
 
-    schema_7_9 = pa.DataFrameSchema({
-
-        # 7: No outlier or anomalous values
-
-        "Year": pa.Column(
-            int,
-            checks=[
-                pa.Check.between(1900,2026)],
-                nullable=True),
-
-        "Lat": pa.Column(
-            float,
-            checks=[
-                pa.Check.between(-90,90)],
-                nullable=True),
-
-
-        "Lon": pa.Column(
-            float,
-            checks=[
-                pa.Check.between(-180,180)],
-                nullable=True),
-
-        "Affected": pa.Column(
-            float,
-            checks=[
-                pa.Check.ge(0),
-                pa.Check(lambda s: np.isfinite(s)),
-                pa.Check(
-                    lambda s:s<= 5200000,
-                    raise_warning = True,
-                    error = "Unusual high affected population"
-                )],
-                nullable=True),
-
-        "Injured": pa.Column(
-            float,
-            checks=[
-                pa.Check.ge(0),
-                pa.Check(lambda s: np.isfinite(s)),
-                pa.Check(
-                    lambda s:s <= 1200,
-                    raise_warning = True,
-                    error = "Unusual high injured population"
-                )],
-                nullable=True),
-        
-        # 8: Correct category levels
-
-        "Country": pa.Column(
-            str,
-            checks=[
-                pa.Check(lambda s: s.str.strip() != ""),
-                pa.Check(lambda s: s == s.str.strip()),
-                pa.Check(lambda s: s.nunique() > 1),
-                pa.Check(lambda s: ~s.isin(INVALID_COUNTRY_NAMES),
-                    error="Known invalid country names detected.")],
-                nullable=True),
-
-        "Fatal": pa.Column(
-            int,
-            checks=[
-                pa.Check.isin([0, 1]),
-                pa.Check(lambda s: s.nunique() == 2),
-
-                # 9: Expected target distribution
-                # By EDA, we find the reference dataset contains 129,721 observations,
-                # including 22,264 fatal events (17.16%).
-                # Hence, a range of 10% to 25% allows for reasonable variation.
-
-                pa.Check(lambda s: 0.10 <= s.mean() <= 0.25,
-                    error="Unexpected proportion of fatal events.")],
-
-                nullable=False)
-
-    })
+    schema_7_9 = pa.DataFrameSchema(
+        {
+            # 7: No outlier or anomalous values
+            "Year": pa.Column(
+                int, checks=[pa.Check.between(1900, 2026)], nullable=True
+            ),
+            "Lat": pa.Column(float, checks=[pa.Check.between(-90, 90)], nullable=True),
+            "Lon": pa.Column(
+                float, checks=[pa.Check.between(-180, 180)], nullable=True
+            ),
+            "Affected": pa.Column(
+                float,
+                checks=[
+                    pa.Check.ge(0),
+                    pa.Check(lambda s: np.isfinite(s)),
+                    pa.Check(
+                        lambda s: s <= 5200000,
+                        raise_warning=True,
+                        error="Unusual high affected population",
+                    ),
+                ],
+                nullable=True,
+            ),
+            "Injured": pa.Column(
+                float,
+                checks=[
+                    pa.Check.ge(0),
+                    pa.Check(lambda s: np.isfinite(s)),
+                    pa.Check(
+                        lambda s: s <= 1200,
+                        raise_warning=True,
+                        error="Unusual high injured population",
+                    ),
+                ],
+                nullable=True,
+            ),
+            # 8: Correct category levels
+            "Country": pa.Column(
+                str,
+                checks=[
+                    pa.Check(lambda s: s.str.strip() != ""),
+                    pa.Check(lambda s: s == s.str.strip()),
+                    pa.Check(lambda s: s.nunique() > 1),
+                    pa.Check(
+                        lambda s: ~s.isin(INVALID_COUNTRY_NAMES),
+                        error="Known invalid country names detected.",
+                    ),
+                ],
+                nullable=True,
+            ),
+            "Fatal": pa.Column(
+                int,
+                checks=[
+                    pa.Check.isin([0, 1]),
+                    pa.Check(lambda s: s.nunique() == 2),
+                    # 9: Expected target distribution
+                    # By EDA, we find the reference dataset contains 129,721 observations,
+                    # including 22,264 fatal events (17.16%).
+                    # Hence, a range of 10% to 25% allows for reasonable variation.
+                    pa.Check(
+                        lambda s: 0.10 <= s.mean() <= 0.25,
+                        error="Unexpected proportion of fatal events.",
+                    ),
+                ],
+                nullable=False,
+            ),
+        }
+    )
 
     try:
         validated_df = schema_7_9.validate(df, lazy=True)
@@ -148,4 +140,3 @@ def cleaned_validation_check_2(df):
         print("Cleaned dataset failed validation checks 7-9:")
         print(err.failure_cases)
         raise
-        
