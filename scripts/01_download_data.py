@@ -13,31 +13,7 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
-# This code addresses the first 6 points on the data validation checklist. Comments within
-# will point towards what box on the list they address, in the form of #X: ...
-# These initial checks just do a basic verification of the data - script 02
-# will revisit these checks in more detail to ensure cleaning worked right.
-
-# 4: For our full data set, our target columns has missing values in ~1.21% of inputs. In our feature
-# columns, 'affected' has the most missingness of ~2.17% - given the size of our dataset, we still
-# consider this to be a valuable feature, and given that 'acceptable missingness' is pretty arbitrary,
-# we can use these two as guidelines to set a 3% acceptable missingness for the rest of the columns.
-
-
-# The 'injured' column is the exception - with ~9.5% missingness, it has substantially less data
-# compared to the other columns, but our previous EDA showed it to be an invaluable variable
-# to predict fatalities, so we check it with a relaxed missingness 15% instead of the 3% default.
-def missingnesscheck(threshold=0.03):
-    """Checks missingness of a column vs. a given threshold.
-    Args: threshold: missingness threshold, default 3%.
-    Returns: Error if missingness threshold is exceeded.
-    """
-    return pa.Check(
-        lambda s: s.isna().mean() <= threshold,
-        ignore_na=False,
-        error=f"Missingness needs to be <={threshold}",
-    )
-
+from src.missingnesscheck.py import missingnesscheck
 
 def import_validation_check(filepath: str, target_sheet="Aggregated"):
     """Verifies that downloaded data is read correctly.

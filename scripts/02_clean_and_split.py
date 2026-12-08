@@ -15,19 +15,7 @@ from sklearn.model_selection import train_test_split
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
-
-# 4: Same as in script 01.
-def missingnesscheck(threshold=0.03):
-    """Checks missingness of a column vs. a given threshold.
-    Args: threshold: missingness threshold, default 3%.
-    Returns: Error if missingness threshold is exceeded.
-    """
-    return pa.Check(
-        lambda s: s.isna().mean() <= threshold,
-        ignore_na=False,
-        error=f"Missingness needs to be <={threshold}",
-    )
-
+from src.missingnesscheck.py import missingnesscheck
 
 def cleaned_validation_check_1(df):
     """Verifies that cleaned data is correctly formatted and usable.
