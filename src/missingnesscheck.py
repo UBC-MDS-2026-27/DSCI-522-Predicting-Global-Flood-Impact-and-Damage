@@ -1,5 +1,6 @@
 import pandera.pandas as pa
 
+
 def missingnesscheck(threshold=0.03):
     """
     Runs a Pandera check on the column which raises
@@ -7,7 +8,7 @@ def missingnesscheck(threshold=0.03):
     threshold proportion of missingness.
 
     Args:
-        threshold: the permitted proportion of 
+        threshold: the permitted proportion of
         missingness for the column. Default: 0.03
 
     Returns:
@@ -16,10 +17,10 @@ def missingnesscheck(threshold=0.03):
         the threshold
 
     Raises:
-        ValueError: Raises when threshold is not between 
+        ValueError: Raises when threshold is not between
         0 and 1 inclusive.
     """
-    if not 0<=threshold<=1:
+    if not 0 <= threshold <= 1:
         raise ValueError("Expected a threshold between 0 and 1 inclusive")
 
     return pa.Check(
