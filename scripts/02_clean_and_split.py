@@ -15,7 +15,9 @@ from sklearn.model_selection import train_test_split
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
-from src.missingnesscheck.py import missingnesscheck
+import sys
+sys.path.append(os.path.join(os.path.dirname(file), ".."))
+from src.missingnesscheck import missingnesscheck
 
 def cleaned_validation_check_1(df):
     """Verifies that cleaned data is correctly formatted and usable.

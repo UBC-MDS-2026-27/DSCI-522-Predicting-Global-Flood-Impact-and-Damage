@@ -13,7 +13,9 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
-from src.missingnesscheck.py import missingnesscheck
+import sys
+sys.path.append(os.path.join(os.path.dirname(file), ".."))
+from src.missingnesscheck import missingnesscheck
 
 def import_validation_check(filepath: str, target_sheet="Aggregated"):
     """Verifies that downloaded data is read correctly.

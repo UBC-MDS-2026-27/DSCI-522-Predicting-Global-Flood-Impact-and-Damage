@@ -22,10 +22,16 @@ def test_missing_col():
 
 def test_error_case():
     """
-    A threshold outside the range of [0, 1] should error.
+    An invalid threshold should return an error.
     """
     with pytest.raises(ValueError):
         missingnesscheck(threshold=99)
+    with pytest.raises(ValueError):
+        missingnesscheck(threshold=-99)
+    with pytest.raises(TypeError):
+        missingnesscheck(threshold=True)
+    with pytest.raises(TypeError):
+        missingnesscheck(threshold="Test!")
 
 
 def test_high_and_low():

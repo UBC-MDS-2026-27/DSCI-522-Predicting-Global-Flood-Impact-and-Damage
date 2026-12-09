@@ -19,7 +19,11 @@ def missingnesscheck(threshold=0.03):
     Raises:
         ValueError: Raises when threshold is not between
         0 and 1 inclusive.
+        TypeError: Raises when threshold is not a numeric value.
     """
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
+        raise TypeError("Expected threshold to be a number between 0 and 1 inclusive.")
+
     if not 0 <= threshold <= 1:
         raise ValueError("Expected a threshold between 0 and 1 inclusive")
 
