@@ -7,6 +7,7 @@ Usage:
 """
 
 import os
+import sys
 
 import click
 import matplotlib
@@ -16,6 +17,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.summarize_numeric_features import summarize_numeric_features
 
 NUMERIC_FEATURES = ["Year", "Lat", "Lon", "Affected", "Injured"]
 PALETTE = {"Non-Fatal": "#4C72B0", "Fatal": "#DD8452"}
@@ -41,17 +45,7 @@ def main(train_data: str, results_dir: str) -> None:
     train_df["Outcome"] = train_df["Fatal"].map({0: "Non-Fatal", 1: "Fatal"})
 
     # Table 1: Numeric feature summary and missingness
-    numeric_summary = pd.DataFrame(
-        {
-            "Missing (%)": (train_df[NUMERIC_FEATURES].isna().mean() * 100).round(2),
-            "Min": train_df[NUMERIC_FEATURES].min().round(2),
-            "Median": train_df[NUMERIC_FEATURES].median().round(2),
-            "Mean": train_df[NUMERIC_FEATURES].mean().round(2),
-            "95th Percentile": train_df[NUMERIC_FEATURES].quantile(0.95).round(2),
-            "Max": train_df[NUMERIC_FEATURES].max().round(2),
-        }
-    )
-    numeric_summary.index.name = "Feature"
+    numeric_summary = summarize_numeric_features(train_df, NUMERIC_FEATURES)
     numeric_summary.to_csv(os.path.join(results_dir, "eda_numeric_summary.csv"))
 
     sns.set_theme(style="whitegrid", context="notebook", font_scale=1.7)
