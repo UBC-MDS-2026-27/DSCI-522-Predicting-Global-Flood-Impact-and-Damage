@@ -14,7 +14,7 @@ import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
 import sys
-sys.path.append(os.path.join(os.path.dirname(file), ".."))
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.missingnesscheck import missingnesscheck
 
 def import_validation_check(filepath: str, target_sheet="Aggregated"):

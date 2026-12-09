@@ -16,7 +16,7 @@ import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
 import sys
-sys.path.append(os.path.join(os.path.dirname(file), ".."))
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.missingnesscheck import missingnesscheck
 
 def cleaned_validation_check_1(df):
