@@ -47,7 +47,7 @@ def calculate_test_scores(model_name, validation_f1, y_true, y_pred):
                 "Model": model_name,
                 "Validation F1": round(validation_f1, 4),
                 "Test F1": round(f1_score(y_true, y_pred, zero_division=0), 4),
-                "Test Recall": round(recall_score(y_true, y_pred, zero_division=0s), 4),
+                "Test Recall": round(recall_score(y_true, y_pred, zero_division=0), 4),
                 "Test Accuracy": round(accuracy_score(y_true, y_pred), 4),
             }
         ]
