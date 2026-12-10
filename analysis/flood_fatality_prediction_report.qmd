@@ -1,8 +1,18 @@
 ---
 title: "Predicting Flood Fatality Given a Flood's Location and Severity"
-author: "Abdullah Naeem, Niroshan Benjamin, Everett Rendon, Fang Fang"
+author:
+  - name: Abdullah Naeem
+    affiliation: Master of Data Science, University of British Columbia
+  - name: Niroshan Benjamin
+    affiliation: Master of Data Science, University of British Columbia
+  - name: Everett Rendon
+    affiliation: Master of Data Science, University of British Columbia
+  - name: Fang Fang
+    affiliation: Master of Data Science, University of British Columbia
 date: "2026/11/19"
 jupyter: python3
+execute:
+  echo: false
 tbl-cap-location: bottom
 format:
   html:

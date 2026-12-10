@@ -71,18 +71,17 @@ git switch -c your-branch-name
 ## Add or Update a Package
 To add or update a Python package, please follow these steps:
 
-1. make a new branch as last section asked.
+1. Make a new branch as described in the previous section.
 
-2. 
-To add a new package using `uv`:
-```bash
-uv add package-name
-```
-
-To update an existing package, use:
-```bash
-uv lock --upgrade-package package-name
-```
+2. Add or update the package using `uv`:
+   - To add a new package:
+     ```bash
+     uv add package-name
+     ```
+   - To update an existing package:
+     ```bash
+     uv lock --upgrade-package package-name
+     ```
 
 3. Commit and push the changes:
 ```bash
