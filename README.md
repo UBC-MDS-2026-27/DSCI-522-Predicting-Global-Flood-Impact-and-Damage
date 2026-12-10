@@ -45,13 +45,15 @@ docker compose run --rm analysis-env make all
 ```
 This command will run the complete workflow, including data downloading, cleaning, exploratory data analysis, model training, evaluation, and report rendering.
 
-### Clean the analysis
+Because `--rm` is used, the container stops and removes itself automatically when the command finishes or fails.
+
+### Clean the Analysis
 To remove generated analysis files, run:
 ```bash
 docker compose run --rm analysis-env make clean
 ```
 
-If you want to start again from scratch and run the entire analysis again, run `Clean the analysis` first, then run `Run the Entire Analysis` part.
+If you want to start again from scratch and run the entire analysis again, run `Clean the Analysis` first, then run `Run the Entire Analysis` above.
 
 ### Run the Tests
 To run all unit tests, run:
