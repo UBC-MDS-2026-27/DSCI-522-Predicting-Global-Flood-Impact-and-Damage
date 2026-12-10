@@ -16,8 +16,11 @@ import pandera.pandas as pa
 from pandera.errors import SchemaErrors
 
 import sys
+
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.missingnesscheck import missingnesscheck
+from src.clean_flood_data import clean_flood_data
+
 
 def cleaned_validation_check_1(df):
     """Verifies that cleaned data is correctly formatted and usable.
@@ -262,6 +265,7 @@ def cleaned_validation_check_2(df):
         print(err.failure_cases)
         raise
 
+
 # Data validation checks 10-11 for the Global Flood Impacts Dataset.
 #
 # 10. No anomalous correlations between target and features.
@@ -291,34 +295,25 @@ def training_validation_check(df):
     # Threshold 0.95 chosen based on EDA on training data.
     # The maximum feature&target correlation is about 0.24.
     def check_target_correlation(df):
-        encoded_df = pd.get_dummies(
-            df, columns=["Country"], dtype=int
-        )
+        encoded_df = pd.get_dummies(df, columns=["Country"], dtype=int)
         correlations = encoded_df.corr()["Fatal"].drop("Fatal")
 
         if correlations.isna().any():
             warnings.warn("Undefined feature&target correlations.")
 
         valid_correlations = correlations.dropna()
-        return (
-            not valid_correlations.empty
-            and valid_correlations.abs().le(0.95).all()
-        )
+        return not valid_correlations.empty and valid_correlations.abs().le(0.95).all()
 
     # 11: No anomalous feature&feature correlations
     # Threshold 0.95 chosen based on EDA on training data.
     # The maximum feature&feature correlation is about 0.72.
     # Undefined correlations may occur when missing values in.
     def check_feature_correlation(df):
-        encoded_df = pd.get_dummies(
-            df, columns=["Country"], dtype=int
-        )
+        encoded_df = pd.get_dummies(df, columns=["Country"], dtype=int)
 
         correlations = encoded_df.drop(columns=["Fatal"]).corr().to_numpy()
 
-        upper_triangle = correlations[
-            np.triu_indices_from(correlations, k=1)
-        ]
+        upper_triangle = correlations[np.triu_indices_from(correlations, k=1)]
 
         if np.isnan(upper_triangle).any():
             warnings.warn("Undefined feature&feature correlations")
@@ -326,20 +321,18 @@ def training_validation_check(df):
         valid_correlations = upper_triangle[~np.isnan(upper_triangle)]
 
         return (
-            valid_correlations.size > 0
-            and (np.abs(valid_correlations) <= 0.95).all()
+            valid_correlations.size > 0 and (np.abs(valid_correlations) <= 0.95).all()
         )
 
     schema_10_11 = pa.DataFrameSchema(
-        checks = [
+        checks=[
             pa.Check(
-                check_target_correlation,
-                error = "Anomalous feature&target correlation."
+                check_target_correlation, error="Anomalous feature&target correlation."
             ),
             pa.Check(
                 check_feature_correlation,
-                error = "Anomalous feature&feature correlation."
-            )
+                error="Anomalous feature&feature correlation.",
+            ),
         ]
     )
 
@@ -388,7 +381,6 @@ COUNTRY_CORRECTIONS = {
 }
 
 
-
 @click.command()
 @click.option(
     "--raw-data",
@@ -419,12 +411,7 @@ COUNTRY_CORRECTIONS = {
 def main(raw_data: str, out_dir: str, test_size: float, seed: int) -> None:
     """Clean raw flood data and write stratified train and test CSV files."""
     df = pd.read_excel(raw_data, sheet_name="Aggregated")
-    df = df[df["Year"].between(1900, 2026)].dropna(subset=["Fatalities"]).copy()
-    df["Fatal"] = (df["Fatalities"] >= 1).astype(int)
-    df["Country"] = df["Country"].str.strip()
-    df["Country"] = df["Country"].replace(COUNTRY_CORRECTIONS)
-    feature_cols = NUMERIC_FEATURES + CATEGORICAL_FEATURES
-    cleaned_df = df[feature_cols + ["Fatal"]]
+    cleaned_df = clean_flood_data(df, country_corrections=COUNTRY_CORRECTIONS)
 
     cleaned_df = cleaned_validation_check_1(cleaned_df)
     cleaned_df = cleaned_validation_check_2(cleaned_df)

@@ -50,7 +50,7 @@ $(RAW_DATA): scripts/01_download_data.py
 	--write-to $(RAW_DATA)
 
 # Cleans and splits the raw data into training and test sets.
-$(SPLIT_DATA) &: $(RAW_DATA) scripts/02_clean_and_split.py
+$(SPLIT_DATA) &: $(RAW_DATA) scripts/02_clean_and_split.py src/clean_flood_data.py
 	uv run python scripts/02_clean_and_split.py \
 	--raw-data $(RAW_DATA) \
 	--out-dir $(DATA_OUT_DIR)
