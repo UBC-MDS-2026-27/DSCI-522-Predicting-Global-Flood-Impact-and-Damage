@@ -1,6 +1,7 @@
 import pandas as pd
 from sklearn.metrics import f1_score, recall_score, accuracy_score
 
+
 def calculate_test_scores(model_name, validation_f1, y_true, y_pred):
     """Summarize the model performance of binary classification model.
 
@@ -15,14 +16,14 @@ def calculate_test_scores(model_name, validation_f1, y_true, y_pred):
             Binary class labels (0 or 1) of predicted target.
 
     Returns:
-        pd.DataFrame:  A one-row DataFrame containing the model name, 
-        validation F1, test F1, test recall, and test accuracy. 
+        pd.DataFrame:  A one-row DataFrame containing the model name,
+        validation F1, test F1, test recall, and test accuracy.
         All scores are rounded to four decimal places.
 
     Raises:
-        ValueError: If model_name is not a non-empty string, 
-        validation F1 is not a number between 0 and 1, 
-        y_true, y_pred are empty or have different length or 
+        ValueError: If model_name is not a non-empty string,
+        validation F1 is not a number between 0 and 1,
+        y_true, y_pred are empty or have different length or
         contain invalid labels.
     """
     if not isinstance(model_name, str) or not model_name.strip():
@@ -39,7 +40,6 @@ def calculate_test_scores(model_name, validation_f1, y_true, y_pred):
 
     if not set(y_true).issubset({0, 1}) or not set(y_pred).issubset({0, 1}):
         raise ValueError("Labels must be binary (0 or 1).")
-
 
     test_scores = pd.DataFrame(
         [
