@@ -23,13 +23,33 @@ format:
 import pandas as pd
 ```
 
+```{python}
+#| echo: false
+
+test_scores = pd.read_csv("../results/test_scores.csv")
+
+validation_f1 = test_scores.loc[0, "Validation F1"]
+test_f1 = test_scores.loc[0, "Test F1"]
+test_recall = test_scores.loc[0, "Test Recall"]
+test_accuracy = test_scores.loc[0, "Test Accuracy"]
+
+f1_gap = abs(validation_f1 - test_f1)
+
+best_params = pd.read_csv("../results/best_params.csv")
+
+min_samples_leaf = best_params.loc[0, "min_samples_leaf"]
+max_depth = best_params.loc[0, "max_depth"]
+
+cm = pd.read_csv("../results/confusion_matrix.csv", index_col=0)
+
+false_negatives = cm.loc["Actual Fatal", "Pred Non-Fatal"]
+```
+
 # Summary
 
 In this analysis, we considered how a flood event's geographic, temporal, and severity characteristics can be used to predict
 whether the flood results in at least one fatality. We built a classification model using a tuned decision tree classifier on historical 
-flood records which generalized best to unseen data, achieving an F1 score of 0.6117 and approximately 73% recall on fatal flood events. This
-result significantly outperformed our baseline dummy model F1 score of 0. Results from our analysis matter during real emergencies, as information such as 
-flood location, timing, and injuries are known prior to final death tolls being confirmed. As a result, a predictive model could assist first responders and 
+flood records which generalized best to unseen data, achieving an F1 score of `{python} f"{test_f1:.4f}"` and approximately `{python} f"{test_recall:.0%}"` recall on fatal flood events. This result significantly outperformed our baseline dummy model F1 score of 0. Results from our analysis matter during real emergencies, as information such as flood location, timing, and injuries are known prior to final death tolls being confirmed. As a result, a predictive model could assist first responders and 
 emergency personnel in allocating their limited time and resources most effectively to save as many lives as possible. Several limitations came up during 
 our analysis as our data source aggregates records across multiple international disaster databases which introduces inconsistencies in reporting standards and a high 
 missingness count in flood duration. Furthermore, potential duplicates in flood events exist due to poor record-keeping across data sources. 
@@ -114,7 +134,7 @@ Following the golden rule, no test data is touched during this process.
 pd.read_csv("../results/best_params.csv")
 ```
 
-From configurations trialed in our search, we find the optimal result to be with minimum samples per leaf at 5, and max depth at 20, giving a validation F1 score of 0.6127. We are now prepared to test our model on the test data set and proceed with analysis.
+From configurations trialed in our search, we find the optimal result to be with minimum samples per leaf at `{python} min_samples_leaf`, and max depth at `{python} max_depth`, giving a validation F1 score of `{python} f"{validation_f1:.4f}"`. We are now prepared to test our model on the test data set and proceed with analysis.
 
 # Results
 
@@ -124,16 +144,16 @@ We now utilize the set-aside test data and do a final evaluation of the model.
 
 ```{python}
 #| tbl-cap: "Table 4: Validation F1, test F1, test recall, and test accuracy scores for the decision tree classifier."
-pd.read_csv("../results/test_scores.csv")
+test_scores
 ```
 
 Though accuracy was not a metric by which we scored in our random search, it can be recovered via the values in the confusion matrix.
 
 # Discussion
 
-While it wasn't a primary metric we scored by while developing the model, we can see that our model ended with an accuracy of 84.16%, an improvement over the baseline 82.8%. This gain was achieved alongside our test F1 score of 0.6117 (compared again to the baseline's 0). Even more notably, the gap between our validation F1 and test F1 is only a decrease of 0.0010 between the two, indicating that the behaviors the model learned were generalizable to our test data without overfitting. Overall our model provided a strong improvement over the baseline, and this is what we'd expected to find. Our EDA gave us several promising features to utilize as predictors and the model was able to capitalize off of them to produce a decision tree that generalized well to the test data. There are, however, limitations on our results.
+While it wasn't a primary metric we scored by while developing the model, we can see that our model ended with an accuracy of `{python} f"{test_accuracy:.2%}"`, an improvement over the baseline 82.8%. This gain was achieved alongside our test F1 score of `{python} f"{test_f1:.4f}"` (compared again to the baseline's 0). Even more notably, the gap between our validation F1 and test F1 is only  `{python} f"{f1_gap:.4f}"` between the two, indicating that the behaviors the model learned were generalizable to our test data without overfitting. Overall our model provided a strong improvement over the baseline, and this is what we'd expected to find. Our EDA gave us several promising features to utilize as predictors and the model was able to capitalize off of them to produce a decision tree that generalized well to the test data. There are, however, limitations on our results.
 
-For starters, as seen in the confusion matrix, the model predicts non-fatal 1,216 times when the result was actually fatal. This is an unfortunate result of the aforementioned trade-off for F1 over recall once we had settled on the decision tree. We wouldn't want a model that inflates false positives for the purpose of maxing out recall as it could waste disaster response efforts where they aren't needed, but our model is going to miss fatal predictions as a result, which could also jeopardize lives as the trade off. This limits the model's functionality as a sole disaster-response predictor.
+For starters, as seen in the confusion matrix, the model predicts non-fatal `{python} f"{false_negatives:,}"` times when the result was actually fatal. This is an unfortunate result of the aforementioned trade-off for F1 over recall once we had settled on the decision tree. We wouldn't want a model that inflates false positives for the purpose of maxing out recall as it could waste disaster response efforts where they aren't needed, but our model is going to miss fatal predictions as a result, which could also jeopardize lives as the trade off. This limits the model's functionality as a sole disaster-response predictor.
 
 Additionally, the data itself has limitations as a result of it being a conglomeration of many sources with many entries. Specifically, 1,657 of our initial rows had NA as the entry for our target of fatalities and needed to be removed, which represents \~1.21% of the original data. Other potentially useful indicators (like homes destroyed or damage in \$USD) were only recorded in some sources and thus not prevalent enough in the data to be usable for our purposes. Lastly, the authors of the paper identified that poor records across sources meant that 8,788 floods in the database were potential duplicates (located within `Potential_Duplicate_Events.csv` in the original report) and could result in the model double-counting certain events by virtue of their being two entries for the same flood.
 
@@ -144,7 +164,7 @@ Our modeling is not unique in the field of data science, either - in April of 20
 In future iterations of this analysis, follow up questions can be asked such as considering whether adding hazard features (like rainfall intensity and river discharge) can reduce false negatives on floods that are fatal. Future analyses could also evaluate the model's performance 
 separately across individual sources after removing any duplicates. 
 
-In conclusion, our decision tree model provided a substantial improvement over our baseline and the logistic regression it beat out, achieving a test f1 score of 0.6117 and a test accuracy of 84.16%. Despite the limitations present within the data and within our model, disaster response planning through predictive modeling is a growing field, and we can expect more research on this topic to be forthcoming in the age of AI. We hope that our model, and others like it, can work to streamline disaster response coordination and work to save lives.
+In conclusion, our decision tree model provided a substantial improvement over our baseline and the logistic regression it beat out, achieving a test f1 score of `{python} f"{test_f1:.4f}"` and a test accuracy of `{python} f"{test_accuracy:.2%}"`. Despite the limitations present within the data and within our model, disaster response planning through predictive modeling is a growing field, and we can expect more research on this topic to be forthcoming in the age of AI. We hope that our model, and others like it, can work to streamline disaster response coordination and work to save lives.
 
 # References
 
