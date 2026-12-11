@@ -9,7 +9,7 @@
 
 ## Project Summary:
 
-Could we predict whether a flood causes at least one death based on its location and other characteristics related to impact? Our team compared several classification models and chose a tuned decision tree model that performed best and generalized well on the test data set. From this model, we were able to identify about 73% of fatal events on the test data set. This project suggested that we have reason to believe the recorded event characteristics contain useful information about fatality. The latest model evaluation metrics are available in our rendered analysis report.
+Can we predict whether a flood event causes at least one fatality using its location, timing, and reported impact characteristics? We compared multiple classification models on 129,721 historical global flood events and selected a tuned decision tree classifier that outperformed both logistic regression and a majority-class baseline, identifying roughly 73% of fatal floods on the unseen test set. These results show that flood location, year, and impact counts provide strong predictive signal for early fatality risk screening, though potential cross-source duplicates and reliance on post-event impact totals remain key limitations. Full model evaluation metrics are available in our rendered analysis report.
 
 ## How to run the analysis:
 
