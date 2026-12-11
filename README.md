@@ -9,7 +9,7 @@
 
 ## Project Summary:
 
-Could we predict whether a flood causes at least one death based on its location and other characteristics related to impact? Our team compared several classification models and chose a tuned decision tree model that performed best and generalized well on the test data set. It achieved a test F1 score of 0.6062 and a test accuracy of 83.71%. From this model, we were able to identify about 73% of fatal events on the test data set. This project suggested that we have reason to believe the recorded event characteristics contain useful information about fatality.
+Could we predict whether a flood causes at least one death based on its location and other characteristics related to impact? Our team compared several classification models and chose a tuned decision tree model that performed best and generalized well on the test data set. From this model, we were able to identify about 73% of fatal events on the test data set. This project suggested that we have reason to believe the recorded event characteristics contain useful information about fatality. The latest model evaluation metrics are available in our rendered analysis report.
 
 ## How to run the analysis:
 
@@ -38,51 +38,30 @@ With Docker Desktop running, download the project image:
 docker compose pull
 ```
 
-Next, we will run the scripts to download the data, clean it, perform exploratory data analysis and modeling, and lastly render the report. Copy and paste each into your macOS Terminal or Windows Git Bash terminal in sequence, waiting until the terminal prompt reappears before entering the next.
-
-This first command runs the script that downloads the raw data to the `data/raw` directory and verifies its integrity. While the raw data is included within the repository, this command will download a fresh copy if needed. Note that the `\` must be the final character on each line.
-
-``` bash
-docker compose run --rm analysis-env \
-    uv run python scripts/01_download_data.py \
-    --url "https://www.sciencebase.gov/catalog/file/get/69e7e00db66b0164d0f7302d?f=__disk__c3%2F44%2Fd6%2Fc344d62cc5d115d408726fb52d9d459c6e1b5ed1" \
-    --write-to data/raw/Aggregated_Flood_Data.xlsx
+### Run the Entire Analysis
+From the root directory of the repository, run:
+```bash
+docker compose run --rm analysis-env make all
 ```
-Because `--rm` is used, the container stops and removes itself automatically when rendering finishes or the command fails (if you start it with `docker compose up -d`, stop and remove it with `docker compose down`).
+This command will run the complete workflow, including data downloading, cleaning, exploratory data analysis, model training, evaluation, and report rendering.
 
-Next, run this command to clean the data and split it into training and test splits. Data is verified again in this step to ensure no issues arose during cleaning, and the split data is saved to `data/processed` .
+Because `--rm` is used, the container stops and removes itself automatically when the command finishes or fails.
 
-``` bash
-docker compose run --rm analysis-env \
-    uv run python scripts/02_clean_and_split.py \
-    --raw-data "data/raw/Aggregated_Flood_Data.xlsx" \
-    --out-dir "data/processed/"
+### Clean the Analysis
+To remove generated analysis files, run:
+```bash
+docker compose run --rm analysis-env make clean
 ```
 
-Then, conduct the exploratory data analysis by running this command. Its outputs are saved to `results/` .
+If you want to start again from scratch and run the entire analysis again, run `Clean the Analysis` first, then run `Run the Entire Analysis` above.
 
-``` bash
-docker compose run --rm analysis-env \
-    uv run python scripts/03_eda.py \
-    --train-data "data/processed/flood_train.csv" \
-    --results-dir "results/"
+### Run the Tests
+To run all unit tests, run:
+```bash
+docker compose run --rm analysis-env uv run python -m pytest
 ```
 
-The 4th script handles model selection and evaluation, and is run with this command. Results are again saved in the `results/` folder.
-
-``` bash
-docker compose run --rm analysis-env \
-    uv run python scripts/04_model_and_evaluate.py \
-    --train-data "data/processed/flood_train.csv" \
-    --test-data "data/processed/flood_test.csv" \
-    --results-dir "results/"
-```
-
-Lastly, render the report inside the container:
-
-``` bash
-docker compose run --rm analysis-env uv run quarto render analysis/flood_fatality_prediction_report.qmd
-```
+### View the Rendered Report
 
 Open `analysis/flood_fatality_prediction_report.html` to read the rendered report. Or run the following command from the project root directory:
 
