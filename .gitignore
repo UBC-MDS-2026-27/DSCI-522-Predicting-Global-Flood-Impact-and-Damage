@@ -10,3 +10,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 analysis/flood_fatality_prediction_report.html
+data/raw/
+data/processed/
+results/
