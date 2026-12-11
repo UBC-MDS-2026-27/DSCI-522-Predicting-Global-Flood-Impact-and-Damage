@@ -70,6 +70,7 @@ $(REPORT_RESULTS) &: $(SPLIT_DATA) scripts/04_model_and_evaluate.py
 
 # Renders report and prerequisite analysis into final .html file.
 analysis/flood_fatality_prediction_report.html: analysis/flood_fatality_prediction_report.qmd \
+analysis/references.bib \
 $(REPORT_RESULTS) \
 $(EDA_RESULTS)
 	uv run quarto render analysis/flood_fatality_prediction_report.qmd
