@@ -64,10 +64,18 @@ More details in: [Working in a container over ssh with Positron](https://ubc-dsc
 
 
 ## Make a Change
-Please make changes after creating your own branch:
+Please make changes after creating your own branch. Follow these branch naming conventions so teammates can immediately tell what each branch does: 
+
+- `feature-<short-description>` for new features, scripts, or report additions (e.g., `feature-polish-quarto-report`)
+- `fix-<short-description>` for bug fixes or feedback revisions (e.g., `fix-contributing-branch-names`)
+- `docs-<short-description>` for documentation-only updates (e.g., `docs-update-changelog`)
+
+Create and switch to your branch with:
+
 ```bash
-git switch -c your-branch-name
+git switch -c <prefix>-<short-description>
 ```
+
 ## Add or Update a Package
 To add or update a Python package, please follow these steps:
 
