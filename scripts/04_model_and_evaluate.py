@@ -7,6 +7,10 @@ set, and writes summary CSV tables and a confusion matrix PNG to results_dir.
 """
 
 import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.calculate_test_scores import calculate_test_scores
 
 import click
 import matplotlib
@@ -21,8 +25,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     ConfusionMatrixDisplay,
     confusion_matrix,
-    f1_score,
-    recall_score,
 )
 from sklearn.model_selection import (
     RandomizedSearchCV,
@@ -97,9 +99,7 @@ def main(train_data, test_data, results_dir, seed):
     scoring = ["f1", "recall"]
 
     models = {
-        "Dummy": make_pipeline(
-            preprocessor, DummyClassifier(strategy="most_frequent")
-        ),
+        "Dummy": make_pipeline(preprocessor, DummyClassifier(strategy="most_frequent")),
         "Logistic Regression": make_pipeline(
             preprocessor,
             LogisticRegression(
@@ -146,9 +146,7 @@ def main(train_data, test_data, results_dir, seed):
     best_params_df = pd.DataFrame(
         [
             {
-                "max_depth": search.best_params_[
-                    "decisiontreeclassifier__max_depth"
-                ],
+                "max_depth": search.best_params_["decisiontreeclassifier__max_depth"],
                 "min_samples_leaf": search.best_params_[
                     "decisiontreeclassifier__min_samples_leaf"
                 ],
@@ -156,25 +154,16 @@ def main(train_data, test_data, results_dir, seed):
             }
         ]
     )
-    best_params_df.to_csv(
-        os.path.join(results_dir, "best_params.csv"), index=False
-    )
+    best_params_df.to_csv(os.path.join(results_dir, "best_params.csv"), index=False)
 
     y_pred = best_model.predict(X_test)
-    test_scores = pd.DataFrame(
-        [
-            {
-                "Model": "Decision Tree",
-                "Validation F1": round(search.best_score_, 4),
-                "Test F1": round(f1_score(y_test, y_pred), 4),
-                "Test Recall": round(recall_score(y_test, y_pred), 4),
-                "Test Accuracy": round(best_model.score(X_test, y_test), 4),
-            }
-        ]
+    test_scores = calculate_test_scores(
+        model_name="Decision Tree",
+        validation_f1=search.best_score_,
+        y_true=y_test,
+        y_pred=y_pred,
     )
-    test_scores.to_csv(
-        os.path.join(results_dir, "test_scores.csv"), index=False
-    )
+    test_scores.to_csv(os.path.join(results_dir, "test_scores.csv"), index=False)
 
     cm = confusion_matrix(y_test, y_pred)
     cm_df = pd.DataFrame(
