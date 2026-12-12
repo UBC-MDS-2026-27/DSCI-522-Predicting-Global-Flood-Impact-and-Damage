@@ -1,0 +1,20 @@
+---
+title: "About"
+format: html
+---
+
+## [Niroshan Benjamin](https://github.com/NiroshanB)
+
+I completed my undergraduate studies at SFU with a combined major in computing science and business. Towards the end of my degree, I started taking more data science courses, which were very interesting, so I decided to pursue the MDS program at UBC. 
+
+## [Abdullah Naeem](https://github.com/abdullahNaeem202)
+
+I completed my undergraduate degree at SFU in Data Science before pursuing the MDS program here at UBC. One thing I liked about the industry was how people from various backgrounds come together to build something useful. I also enjoy working with data and being creative in finding solutions to problems that I think will definitely be a big part of the future with AI assisted development.
+
+## [Everett Rendon](https://github.com/everettfr-del)
+
+I completed my undergraduate degree in Astronomy at the University of British Columbia in the spring of 2026. It was clear to me then how much there was happening in the field of data science - and as astronomers typically deal with huge data sets, I entered into UBC's MDS program in the hopes that I can use the expertise I gain here in future astronomical operator or researcher work.
+
+## [Fang Fang](https://github.com/arabella221b-dot)
+
+...

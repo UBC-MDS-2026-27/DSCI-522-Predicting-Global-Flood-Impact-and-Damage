@@ -20,6 +20,7 @@ format:
     toc: true
     toc-depth: 2
     embed-resources: true
+  typst: default  
 ---
 
 ```{python}
@@ -102,18 +103,15 @@ Some guiding visualizations from EDA: as mentioned before, these were not genera
 
 We can visualize the annual percentage of recorded floods that were fatal over time in @fig-fatality-rate - note the time the data spends between \~10% and 30%, consistent with the roughly 17.2% of floods in the full data set that were recorded as resulting in fatalities. Note also the large spike in the modern day, possibly attributable to ease of reporting as a result of the internet or the relative accuracy modern flood assessments could enjoy through modern census methods. Year is a factor we expect then to influence our models.
 
-![Annual flood fatality rate over time (1900–2025) in the training
-set.](../results/eda_fatality_rate_over_time.png){#fig-fatality-rate}
+![Annual flood fatality rate over time (1900–2025) in the training set.](../results/eda_fatality_rate_over_time.png){#fig-fatality-rate fig-alt="Line chart of annual flood fatality percentage from 1900 to 2025."}
 
 Geography is a factor we expect to play an important role as well - some countries could be more likely to flood for a number of reasons, be they natural (like climate leading to more heavy rainfall) or human-caused (lack of infrastructure/infrastructure failure stemming from wealth inequality, poor record keeping). Regardless of the reasons, as shown in @fig-top10-countries, some countries have more flood events on record versus others. Due to the size of many of these countries (e.g. Colombia, which spans over 20 degrees of latitude), it is possible that latitude and longitude could play a part in a model even within a single country - hence their remaining as features as well even when they may seem redundant alongside the country data.
 
-![Top 10 countries by recorded flood event count and fatality
-outcome in the training set.](../results/eda_top10_countries.png){#fig-top10-countries}
+![Top 10 countries by recorded flood event count and fatality outcome in the training set.](../results/eda_top10_countries.png){#fig-top10-countries fig-alt="Stacked bar chart of fatal and non-fatal flood counts for the top 10 countries."}
 
 Lastly, people affected and people injured were predicted from the outset to play an important role. Note @fig-impact-outcome below was modified to be in log scale on the y-axis - this was necessary to account for the huge variation in affected and injured counts that were present across the data. On the log scale, fatal floods display noticeably higher distributions of both people affected and people injured than non-fatal floods. Because these box plots compare the distributions of impact counts within each outcome group rather than conditioning directly on `Injured > 0`, they indicate that higher injury counts are strongly associated with fatal events (determining the exact share of `Injured > 0` floods that were fatal would require tabulating `Injured > 0` directly against fatality outcome).
 
-![Distribution of people affected and people injured (log10
-scale) by flood fatality outcome in the training set.](../results/eda_impact_by_outcome.png){#fig-impact-outcome}
+![Distribution of people affected and people injured (log10 scale) by flood fatality outcome in the training set.](../results/eda_impact_by_outcome.png){#fig-impact-outcome fig-alt="Box plots comparing log-scaled people affected and injured by flood fatality outcome."}
 
 Our preprocessor is constructed as per the numeric and categorical features mentioned before. A column transformer is assembled, with a pipeline utilizing median imputation and scaling for numeric features as well as a pipeline using one-hot encoding for the country columns, imputing by most frequent.
 
@@ -147,7 +145,7 @@ As summarized in @tbl-best-params, from configurations trialed in our search, we
 
 We now utilize the set-aside test data and do a final evaluation of the model.
 
-![Confusion matrix for the decision tree classifier on test data.](../results/confusion_matrix.png){#fig-confusion-matrix}
+![Confusion matrix for the decision tree classifier on test data.](../results/confusion_matrix.png){#fig-confusion-matrix fig-alt="Confusion matrix of decision tree predictions versus actual flood fatalities on the test set."}
 
 ```{python}
 #| label: tbl-test-scores

@@ -1,0 +1,22 @@
+project:
+  type: website
+  output-dir: docs
+  render:
+    - index.qmd
+    - about.qmd
+    - analysis/flood_fatality_prediction_report.qmd
+
+website:
+  title: "Predicting Global Flood Fatality"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: analysis/flood_fatality_prediction_report.qmd
+        text: Report
+      - href: about.qmd
+        text: About
+    right:
+      - icon: github
+        href: https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-Global-Flood-Impact-and-Damage
+        aria-label: GitHub repository

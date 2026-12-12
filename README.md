@@ -43,7 +43,7 @@ From the root directory of the repository, run:
 ```bash
 docker compose run --rm analysis-env make all
 ```
-This command will run the complete workflow, including data downloading, cleaning, exploratory data analysis, model training, evaluation, and report rendering.
+This command will run the complete workflow, including data downloading, cleaning, exploratory data analysis, model training, evaluation, and building the project website (with HTML and PDF versions of the report) into `docs/`.
 
 Because `--rm` is used, the container stops and removes itself automatically when the command finishes or fails.
 
@@ -63,32 +63,32 @@ docker compose run --rm analysis-env uv run python -m pytest
 
 ### View the Rendered Report
 
-Open `analysis/flood_fatality_prediction_report.html` to read the rendered report. Or run the following command from the project root directory:
+Open `docs/index.html` to view the project website, or open `docs/analysis/flood_fatality_prediction_report.html` (or `.pdf`) to read the rendered report. Or run the following command from the project root directory:
 
 - macOS:
 
 ``` bash
-open analysis/flood_fatality_prediction_report.html
+open docs/analysis/flood_fatality_prediction_report.html
 ```
 
 - Windows (PowerShell):
 
 ``` powershell
-start analysis/flood_fatality_prediction_report.html
+start docs/analysis/flood_fatality_prediction_report.html
 ```
 
-For instructions on editing the code, adding packages, or contributing to this project, see [CONTRIBUTING.md](CONTRIBUTING.md).
+For instructions on editing the code, adding packages, or contributing to this project, see [CONTRIBUTING.md](https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/blob/main/CONTRIBUTING.md).
 
 ## Dependencies:
 
-- Docker Desktop (the container defined by [Dockerfile](Dockerfile) and [docker-compose.yml](docker-compose.yml) includes Python, `uv`, Quarto, and all required packages)
+- Docker Desktop (the container defined by [Dockerfile](https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/blob/main/Dockerfile) and [docker-compose.yml](https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/blob/main/docker-compose.yml) includes Python, `uv`, Quarto, and all required packages)
 - Git
 
-Python packages needed are listed in [pyproject.toml](pyproject.toml). The environment is locked in [uv.lock](uv.lock).
+Python packages needed are listed in [pyproject.toml](https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/blob/main/pyproject.toml). The environment is locked in [uv.lock](https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/blob/main/uv.lock).
 
 ## Licenses:
 
-The software code contained within this repository is licensed under the MIT license. The report is licensed under the CC BY-NC-ND 4.0. See [LICENSE.md](LICENSE.md) for the licenses covering the project code and report.
+The software code contained within this repository is licensed under the MIT license. The report is licensed under the CC BY-NC-ND 4.0. See [LICENSE.md](https://github.com/UBC-MDS-2026-27/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/blob/main/LICENSE.md) for the licenses covering the project code and report.
 
 ## AI use statement:
 
@@ -114,6 +114,8 @@ Example Prompts:
 
 - "Can you proofread my writing for my section of the report and check for typos, grammatical errors, and clarity?"
 
-## Link to the rendered report:
+## Link to the project website and rendered report:
 
-[View the rendered report on GitHub Pages](https://ubc-mds-2026-27.github.io/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/)
+- [View the project website on GitHub Pages](https://ubc-mds-2026-27.github.io/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/)
+- [View the rendered report (HTML)](https://ubc-mds-2026-27.github.io/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/analysis/flood_fatality_prediction_report.html)
+- [View the rendered report (PDF)](https://ubc-mds-2026-27.github.io/DSCI-522-Predicting-Global-Flood-Impact-and-Damage/analysis/flood_fatality_prediction_report.pdf)
