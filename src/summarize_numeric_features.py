@@ -8,7 +8,7 @@ def summarize_numeric_features(df, columns):
     Calculates the percentage of missing values along with the minimum, median,
     mean, 95th percentile, and maximum for each requested numeric column in a
     DataFrame, rounded to two decimal places.
-    
+
     Parameters
     ----------
     df : pd.DataFrame
