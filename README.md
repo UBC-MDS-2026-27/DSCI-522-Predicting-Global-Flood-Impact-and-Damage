@@ -77,8 +77,6 @@ open analysis/flood_fatality_prediction_report.html
 start analysis/flood_fatality_prediction_report.html
 ```
 
-The required Excel data file is included at `data/raw/Aggregated_Flood_Data.xlsx`.
-
 For instructions on editing the code, adding packages, or contributing to this project, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Dependencies:
