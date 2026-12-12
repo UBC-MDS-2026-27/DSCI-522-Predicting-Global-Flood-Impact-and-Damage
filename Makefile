@@ -44,25 +44,25 @@ TEST_DATA = $(DATA_OUT_DIR)/flood_test.csv
 SPLIT_DATA = $(TRAIN_DATA) $(TEST_DATA)
 
 # Downloads the raw data when missing or when the script changes
-$(RAW_DATA): scripts/01_download_data.py
+$(RAW_DATA): scripts/01_download_data.py src/missingnesscheck.py
 	uv run python scripts/01_download_data.py \
 	--url $(DATA_URL) \
 	--write-to $(RAW_DATA)
 
 # Cleans and splits the raw data into training and test sets.
-$(SPLIT_DATA) &: $(RAW_DATA) scripts/02_clean_and_split.py src/clean_flood_data.py
+$(SPLIT_DATA) &: $(RAW_DATA) scripts/02_clean_and_split.py src/clean_flood_data.py src/missingnesscheck.py
 	uv run python scripts/02_clean_and_split.py \
 	--raw-data $(RAW_DATA) \
 	--out-dir $(DATA_OUT_DIR)
 
 # Generates EDA figures and analysis
-$(EDA_RESULTS) &: $(TRAIN_DATA) scripts/03_eda.py
+$(EDA_RESULTS) &: $(TRAIN_DATA) scripts/03_eda.py src/summarize_numeric_features.py
 	uv run python scripts/03_eda.py \
 	--train-data $(TRAIN_DATA) \
 	--results-dir $(RESULTS_DIR)
 
 # Trains and tests model
-$(REPORT_RESULTS) &: $(SPLIT_DATA) scripts/04_model_and_evaluate.py
+$(REPORT_RESULTS) &: $(SPLIT_DATA) scripts/04_model_and_evaluate.py src/calculate_test_scores.py
 	uv run python scripts/04_model_and_evaluate.py \
 	--train-data $(TRAIN_DATA) \
 	--test-data $(TEST_DATA) \
