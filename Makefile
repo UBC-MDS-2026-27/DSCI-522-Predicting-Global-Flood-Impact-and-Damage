@@ -62,7 +62,7 @@ $(EDA_RESULTS) &: $(TRAIN_DATA) scripts/03_eda.py
 	--results-dir $(RESULTS_DIR)
 
 # Trains and tests model
-$(REPORT_RESULTS) &: $(SPLIT_DATA) scripts/04_model_and_evaluate.py
+$(REPORT_RESULTS) &: $(SPLIT_DATA) scripts/04_model_and_evaluate.py src/calculate_test_scores.py
 	uv run python scripts/04_model_and_evaluate.py \
 	--train-data $(TRAIN_DATA) \
 	--test-data $(TEST_DATA) \
